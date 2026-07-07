@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>តោះមកចែក! - ថ្នាក់ទី៣</title>
+<style>
+  :root{
+    --bg:#F8FAFC;
+    --blob-yellow:#FDF3C8;
+    --blob-blue:#DCEEFB;
+    --ink:#2D3748;
+    --body:#4A5568;
+    --accent-blue:#4FB8E8;
+    --accent-blue-dark:#2E93C4;
+    --accent-yellow:#F2C94C;
+    --accent-green:#7FBA5B;
+    --card-shadow: 0 6px 18px rgba(45,55,72,.08);
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%; overflow:hidden;
+    background: var(--bg);
+    font-family:'Khmer OS Siemreap','Leelawadee UI','Khmer OS','Noto Sans Khmer',sans-serif;
+    color: var(--body);
+  }
+  .display{ font-family:'Khmer OS Muol Light','Khmer OS Muol','Leelawadee UI','Noto Sans Khmer',sans-serif; color:var(--ink); }
+
+  .app{ position:relative; width:100vw; height:100vh; display:flex; flex-direction:column; }
+  .blob{ position:absolute; border-radius:50%; z-index:0; pointer-events:none; }
+  .blob-yellow{ width:34vw; height:34vw; top:-14vw; right:-10vw; background:var(--blob-yellow); }
+  .blob-blue{ width:26vw; height:26vw; bottom:-12vw; left:-9vw; background:var(--blob-blue);
+    border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%; }
+
+  .slides-wrapper{ position:relative; flex:1; overflow:hidden; z-index:1; }
+  .slide{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    padding: 4.5vh 5vw;
+    opacity:0; pointer-events:none;
+    transform: translateX(30px);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .slide.active{ opacity:1; pointer-events:auto; transform:translateX(0); }
+  .slide.leaving{ transform:translateX(-30px); }
+
+  /* ---- generic bits ---- */
+  .eyebrow-line{
+    width:70px; height:5px; background:var(--accent-green); border-radius:3px; margin:1.6vh auto;
+  }
+  .kicker-bar{ width:6px; height:2.6vw; background:var(--accent-blue); border-radius:4px; display:inline-block; margin-right:.8vw; vertical-align:middle;}
+  h2.slide-title{ font-size:2.6vw; display:flex; align-items:center; margin:0 0 3vh 0; }
+
+  .icon-badge{
+    width:4.2vw; height:4.2vw; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:2vw; margin:0 auto 1.2vh auto;
+  }
+  .badge-blue{ background:#E6F6FD; }
+  .badge-yellow{ background:#FDF3D6; }
+  .badge-green{ background:#EAF5E1; }
+
+  .card-grid{ display:flex; gap:1.6vw; flex:1; align-items:flex-start; }
+  .card{
+    background:var(--white); border-radius:1.1vw; box-shadow:var(--card-shadow);
+    padding:2.4vh 1.6vw; flex:1; text-align:center;
+    border-bottom:5px solid var(--accent-blue);
+    opacity:0; transform:translateY(16px);
+    transition: all .5s ease;
+  }
+  .card.show{ opacity:1; transform:translateY(0); }
+  .card h3{ font-size:1.5vw; margin:0 0 1vh 0; color:var(--ink); }
+  .card p{ font-size:1.15vw; line-height:1.6; margin:0; }
+  .card.accent-yellow{ border-bottom-color:var(--accent-yellow); }
+  .card.accent-green{ border-bottom-color:var(--accent-green); }
+
+  .dashed-box{
+    display:inline-block; border:3px dashed var(--accent-green); border-radius:.8vw;
+    padding:1vh 1.6vw; font-size:2vw; font-weight:bold; color:var(--ink);
+  }
+  .btn{
+    font-family:inherit; font-size:1.1vw; font-weight:bold; cursor:pointer;
+    border:none; border-radius:999px; padding:.8vh 1.6vw; color:#fff;
+    background: var(--accent-blue); box-shadow:0 3px 0 var(--accent-blue-dark);
+  }
+  .btn:active{ transform:translateY(2px); box-shadow:none; }
+
+  /* ---- Slide 0: cover ---- */
+  .cover{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .cover h1{ font-size:4.4vw; margin:0 0 1vh 0; }
+  .cover .sub{ font-size:1.6vw; color:var(--accent-blue-dark); font-weight:bold; margin-bottom:2vh; }
+  .cover .icon-badge{ width:6vw; height:6vw; font-size:3vw; background:var(--accent-blue); }
+
+  /* ---- Slide 1: definition ---- */
+  .definition{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .definition h2{ font-size:2.6vw; margin-bottom:0; }
+  .definition p{ font-size:2vw; max-width:60vw; line-height:1.7; margin-top:1.2vh; }
+  .definition b{ color:var(--ink); }
+
+  /* ---- example slides (blocks) ---- */
+  .example-body{ display:flex; gap:2.4vw; flex:1; align-items:center; }
+  .example-text{ flex:1; font-size:1.5vw; line-height:1.8; }
+  .example-text b{ color:var(--ink); }
+  .blocks-panel{
+    flex:1; background:#EAF6FD; border:4px solid var(--accent-yellow); border-radius:1.4vw;
+    padding:2.4vh 2vw; display:flex; align-items:center; justify-content:center; min-height:32vh;
+  }
+  .group-visual{ display:flex; flex-wrap:wrap; gap:1vw; justify-content:center; align-items:center; }
+  .group-box{
+    background:var(--white); border:2px solid var(--accent-blue); border-radius:.8vw;
+    padding:.8vh .6vw; text-align:center; min-width:5vw;
+  }
+  .group-box .g-blocks{ display:flex; flex-wrap:wrap; gap:.3vw; justify-content:center; }
+  .group-box .g-unit{ width:.9vw; height:.9vw; background:#F2C94C; border:1px solid #C99A1E; border-radius:2px; }
+  .group-box .g-lbl{ font-size:.8vw; color:var(--accent-blue-dark); font-weight:bold; margin-top:.4vh; }
+
+  /* ---- example 2 visual (88 ÷ 8) ---- */
+  .ex2-visual{ display:flex; flex-direction:column; align-items:center; gap:1.2vh; }
+  .ex2-materials{ display:flex; gap:2vw; align-items:flex-end; justify-content:center; }
+  .ex2-materials .mat-group{ display:flex; flex-direction:column; align-items:center; gap:.4vh; }
+  .ex2-materials .mat-group .lbl{ font-size:.9vw; color:var(--body); font-weight:bold; }
+  .ex2-materials .rods-row{ display:flex; gap:.25vw; }
+  .ex2-materials .units-row{ display:flex; gap:.2vw; }
+  .m-rod{ width:.7vw; height:5.6vw; background:repeating-linear-gradient(#F2C94C 0 .55vw, #C99A1E .55vw .58vw); border:1px solid #C99A1E; border-radius:1px; }
+  .m-unit{ width:.7vw; height:.7vw; background:#F2C94C; border:1px solid #C99A1E; border-radius:1px; }
+  .ex2-arrow{ font-size:1.2vw; color:var(--accent-blue); font-weight:bold; background:#E6F6FD; padding:.3vh 1.2vw; border-radius:999px; }
+  .ex2-groups{ display:grid; grid-template-columns:repeat(4, auto); gap:.5vw; }
+  .ex2-groups .eg-box{
+    background:var(--white); border:1.5px solid var(--accent-green); border-radius:.5vw;
+    padding:.3vh .4vw; display:flex; align-items:center; gap:.3vw; justify-content:center;
+  }
+  .eg-rod{ width:.5vw; height:2.8vw; background:repeating-linear-gradient(#7FBA5B 0 .34vw, #5C9440 .34vw .36vw); border:1px solid #5C9440; border-radius:1px; }
+  .eg-unit{ width:.5vw; height:.5vw; background:#7FBA5B; border:1px solid #5C9440; border-radius:1px; }
+  .eg-plus{ font-size:.7vw; color:var(--body); }
+  .eg-lbl{ font-size:.65vw; color:var(--accent-green); font-weight:bold; }
+
+  /* ---- think box ---- */
+  .think-body{ display:flex; gap:2.6vw; flex:1; align-items:center; }
+  .think-box{
+    flex:1; background:var(--accent-yellow); border-radius:1.4vw; padding:3vh 2vw; text-align:center;
+  }
+  .think-box h3{ font-size:1.8vw; color:var(--ink); margin:0 0 1.6vh 0; }
+  .think-box .q{ font-size:1.4vw; font-style:italic; margin-bottom:1.4vh; }
+  .think-box .eq{ background:#fff; display:inline-block; border:3px dashed var(--accent-green); border-radius:.8vw; padding:.8vh 1.4vw; font-size:1.8vw; font-weight:bold; }
+  .check-list{ flex:1; font-size:1.4vw; line-height:2.2; }
+  .check-list .item{ display:flex; align-items:flex-start; gap:.8vw; opacity:0; transform:translateX(14px); transition: all .5s ease; }
+  .check-list .item.show{ opacity:1; transform:translateX(0); }
+  .check-list .tick{ color:#fff; background:var(--accent-green); border-radius:50%; min-width:1.6vw; height:1.6vw; display:flex; align-items:center; justify-content:center; font-size:1vw; margin-top:.2vh;}
+
+  /* ---- big reveal ---- */
+  .reveal{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .reveal .big-num{ font-size:9vw; color:var(--accent-blue); font-family:'Khmer OS Muol Light',sans-serif; line-height:1; }
+  .reveal .eq-sub{ font-size:2vw; color:var(--accent-blue-dark); font-weight:bold; margin-top:1vh; }
+  .reveal .note{ font-size:1.3vw; margin-top:2.4vh; }
+
+  /* ---- transition slide ---- */
+  .transition{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .transition .icon-badge{ width:6vw; height:6vw; font-size:3vw; background:var(--accent-green); color:#fff; }
+  .transition h2{ font-size:2.4vw; margin:1.4vh 0 0 0; }
+
+  /* ---- word problem ---- */
+  .wp-body{ display:flex; gap:2.4vw; flex:1; align-items:center; }
+  .wp-box{
+    flex:1.3; background:#fff; border:3px solid var(--accent-green); border-radius:1.2vw;
+    padding:2.6vh 2vw; font-size:1.5vw; line-height:1.9;
+  }
+  .wp-box b{ color:var(--ink); }
+  .wp-illustration{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    height:26vh; border-radius:50%; border:4px solid var(--accent-green);
+    background: linear-gradient(135deg,#FFF3DE,#FFE3C2);
+    font-size:7vw;
+  }
+
+  /* ---- puzzle steps ---- */
+  .step-card .step-eq{ font-size:1.6vw; margin-top:1vh; }
+
+  /* ---- everywhere cards ---- */
+  .everywhere-card .icon-badge{ width:5vw; height:5vw; font-size:2.4vw; }
+
+  /* ---- closing ---- */
+  .closing{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .closing h1{ font-size:4vw; margin:0; }
+  .closing .q{ color:var(--accent-blue-dark); font-size:1.7vw; font-weight:bold; margin-top:2vh; }
+  .closing .body-line{ font-size:1.4vw; margin-top:2vh; }
+  .closing .cheer{ color:var(--accent-green); font-weight:bold; font-size:1.5vw; margin-top:1.4vh; }
+
+  /* ---- sources ---- */
+  .sources-note{
+    background:#fff; border-radius:1vw; padding:2vh 1.8vw; box-shadow:var(--card-shadow);
+    font-size:1.25vw; line-height:1.8; margin-bottom:1.6vh;
+  }
+  .source-row{ display:flex; align-items:center; gap:1.2vw; padding:1.2vh 0; border-bottom:1px solid #EDF2F7; font-size:1.15vw; }
+  .source-row .swatch{ width:3.2vw; height:3.2vw; border-radius:.6vw; display:flex; align-items:center; justify-content:center; font-size:1.6vw; flex-shrink:0; }
+
+  /* ---- nav ---- */
+  .nav{ display:flex; align-items:center; justify-content:center; gap:1.2vw; padding:1.4vh 0; position:relative; z-index:2; }
+  .nav-btn{ font-size:1.4vw; width:2.8vw; height:2.8vw; min-width:42px; min-height:42px; border-radius:50%; border:none; background:var(--accent-blue); color:#fff; cursor:pointer; box-shadow:0 3px 0 var(--accent-blue-dark); }
+  .nav-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .dots{ display:flex; gap:.5vw; flex-wrap:wrap; max-width:50vw; justify-content:center; }
+  .dot{ width:.7vw; height:.7vw; min-width:8px; min-height:8px; border-radius:50%; background:#E2E8F0; cursor:pointer; }
+  .dot.active{ background:var(--accent-blue); }
+  .home-link{ font-size:1.4vw; width:2.8vw; height:2.8vw; min-width:42px; min-height:42px; border-radius:50%; border:none; background:var(--accent-green); color:#fff; cursor:pointer; box-shadow:0 3px 0 #5C9440; display:flex; align-items:center; justify-content:center; text-decoration:none; transition:opacity .2s; }
+  .home-link:hover{ opacity:.85; }
+
+  @media (max-width:700px){
+    .example-body, .think-body, .wp-body, .card-grid{ flex-direction:column; }
+    .cover h1{ font-size:9vw; } .cover .sub{ font-size:3.4vw; }
+    .slide-title{ font-size:5vw; } h2.slide-title{ font-size:5vw; }
+    .card p, .example-text, .think-box .q, .check-list, .wp-box{ font-size:3.4vw; }
+    .reveal .big-num{ font-size:20vw; }
+    .group-box{ min-width:12vw; }
+    .group-box .g-unit{ width:2.4vw; height:2.4vw; }
+    .group-box .g-lbl{ font-size:2.2vw; }
+    .ex2-groups{ grid-template-columns:repeat(2, auto); }
+    .ex2-materials .mat-group .lbl{ font-size:2.4vw; }
+    .ex2-arrow{ font-size:3vw; }
+    .m-rod{ width:1.8vw; height:12vw; }
+    .m-unit{ width:1.8vw; height:1.8vw; }
+    .eg-lbl{ font-size:1.8vw; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="blob blob-yellow"></div>
+  <div class="blob blob-blue"></div>
+  <div class="slides-wrapper">
+
+    <!-- 0: Cover -->
+    <section class="slide active" id="slide-0">
+      <div class="cover">
+        <div class="icon-badge">🧮</div>
+        <h1 class="display">តោះមកចែក!</h1>
+        <div class="sub">ការចែកគ្នាស្មើគ្នា លេខមាន ២ ខ្ទង់</div>
+      </div>
+    </section>
+
+    <!-- 1: What is Division -->
+    <section class="slide" id="slide-1">
+      <div class="definition">
+        <h2 class="display">តើការចែកជាអ្វី?</h2>
+        <div class="eyebrow-line"></div>
+        <p>ការចែក មានន័យថា ការបំបែកក្រុមធំមួយ ជា<br><b>ក្រុមតូចៗ ស្មើគ្នា</b>។</p>
+      </div>
+    </section>
+
+    <!-- 2: Key Terms -->
+    <section class="slide" id="slide-2">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ពាក្យគន្លឹះនៃការចែក</h2>
+      <div class="card-grid" id="terms-grid">
+        <div class="card"><div class="icon-badge badge-blue">📦</div><h3 class="display">ចំនួនត្រូវចែក</h3><p>ចំនួនសរុប ដែលយើងកំពុងបំបែក។</p></div>
+        <div class="card"><div class="icon-badge badge-blue">👥</div><h3 class="display">ចំនួនចែក</h3><p>ចំនួនក្រុម ដែលយើងកំពុងបង្កើត។</p></div>
+        <div class="card"><div class="icon-badge badge-blue">⭐</div><h3 class="display">ផលចែក</h3><p>ចម្លើយ! មានប៉ុន្មាននៅក្នុងមួយក្រុម។</p></div>
+      </div>
+    </section>
+
+    <!-- 3: Example 1 -->
+    <section class="slide" id="slide-3">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ឧទាហរណ៍ទី១៖ ៣៦ ÷ ៦</h2>
+      <div class="example-body">
+        <div class="example-text">
+          <p>ឧបមាថាយើងមានប្លុក <b>៣៦</b>។</p>
+          <p>យើងចង់ដាក់ក្នុងក្រុមស្មើគ្នា <b>៦ ក្រុម</b>។</p>
+          <div class="dashed-box">៣៦ ÷ ៦ = ?</div>
+        </div>
+        <div class="blocks-panel">
+          <div class="group-visual" id="group-visual-1">
+            <div class="group-box"><div class="g-blocks" id="g1"></div><div class="g-lbl">ក្រុមទី១</div></div>
+            <div class="group-box"><div class="g-blocks" id="g2"></div><div class="g-lbl">ក្រុមទី២</div></div>
+            <div class="group-box"><div class="g-blocks" id="g3"></div><div class="g-lbl">ក្រុមទី៣</div></div>
+            <div class="group-box"><div class="g-blocks" id="g4"></div><div class="g-lbl">ក្រុមទី៤</div></div>
+            <div class="group-box"><div class="g-blocks" id="g5"></div><div class="g-lbl">ក្រុមទី៥</div></div>
+            <div class="group-box"><div class="g-blocks" id="g6"></div><div class="g-lbl">ក្រុមទី៦</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: Think Multiplication -->
+    <section class="slide" id="slide-4">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>គិតគុណមើល!</h2>
+      <div class="think-body">
+        <div class="think-box">
+          <h3 class="display">សួរខ្លួនឯង៖</h3>
+          <div class="q">"៦ គុណនឹងអ្វី ស្មើនឹង ៣៦?"</div>
+          <div class="eq">៦ × ៦ = ៣៦</div>
+        </div>
+        <div class="check-list" id="check-list-1">
+          <div class="item"><span class="tick">✓</span><span>គុណ គឺជាផ្ទុយពីចែក។</span></div>
+          <div class="item"><span class="tick">✓</span><span>ដោយសារ ៦ × ៦ = ៣៦ នោះ ៣៦ ÷ ៦ = ៦។</span></div>
+          <div class="item"><span class="tick">✓</span><span>រាល់ក្រុមទទួលបានត្រូវតែ ៦ ដូចគ្នា!</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5: Example 2 -->
+    <section class="slide" id="slide-5">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ឧទាហរណ៍ទី២៖ ៨៨ ÷ ៨</h2>
+      <div class="example-body">
+        <div class="example-text">
+          <p>លេខធំជាង? មិនអីទេ!</p>
+          <p>៨៨ = <b>ដំបង ៨</b> (ដប់) + <b>គូបឯកតា ៨</b> (ឯកតា)។</p>
+          <p>យើងចង់ចែកឲ្យ <b>៨ ក្រុម</b> ស្មើគ្នា។</p>
+          <div class="dashed-box">៨៨ ÷ ៨ = ?</div>
+        </div>
+        <div class="blocks-panel">
+          <div class="ex2-visual" id="ex2-visual">
+            <div class="ex2-materials">
+              <div class="mat-group">
+                <div class="rods-row" id="rods-row"></div>
+                <div class="lbl">ដំបង ៨ (ដប់)</div>
+              </div>
+              <div class="mat-group">
+                <div class="units-row" id="units-row"></div>
+                <div class="lbl">ឯកតា ៨</div>
+              </div>
+            </div>
+            <div class="ex2-arrow">↓ ចែក ៨ ក្រុម ↓</div>
+            <div class="ex2-groups" id="ex2-groups"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6: The Answer is -->
+    <section class="slide" id="slide-6">
+      <div class="reveal">
+        <h2 class="display" style="font-size:2vw;">ចម្លើយគឺ...</h2>
+        <div class="big-num">១១</div>
+        <div class="eq-sub">៨៨ ÷ ៨ = ១១</div>
+        <div class="note">រាល់ក្រុមទទួលបាន ១ដំបង និង ១ឯកតា។</div>
+      </div>
+    </section>
+
+    <!-- 7: Transition -->
+    <section class="slide" id="slide-7">
+      <div class="transition">
+        <div class="icon-badge">🧺</div>
+        <h2 class="display">លំហាត់ជាក់ស្តែង</h2>
+        <div class="eyebrow-line"></div>
+        <p style="font-size:1.5vw;">តោះដោះស្រាយលំហាត់រឿងរ៉ាវជាមួយគ្នា!</p>
+      </div>
+    </section>
+
+    <!-- 8: Mother's Fruit Plates -->
+    <section class="slide" id="slide-8">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ចានផ្លែឈើរបស់ម្ដាយ</h2>
+      <div class="wp-body">
+        <div class="wp-box">
+          ម្ដាយបានទិញផ្លែស្វាយ <b>៣៥ ផ្លែ</b>។<br>
+          គាត់ចង់ចែកដាក់ចាន <b>៥ ចាន</b> ស្មើគ្នា។<br><br>
+          <b>សំណួរ៖</b> តើមានផ្លែស្វាយប៉ុន្មាននៅលើមួយចាន?
+        </div>
+        <div class="wp-illustration">🥭</div>
+      </div>
+    </section>
+
+    <!-- 9: Solve the Puzzle -->
+    <section class="slide" id="slide-9">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ដោះស្រាយល្បែងគណិត</h2>
+      <div class="card-grid" id="steps-grid">
+        <div class="card step-card"><div class="icon-badge badge-blue">🔍</div><h3 class="display">ជំហានទី១៖ សរសេរ</h3><div class="dashed-box" style="font-size:1.6vw;">៣៥ ÷ ៥</div></div>
+        <div class="card step-card accent-yellow"><div class="icon-badge badge-yellow">🧠</div><h3 class="display">ជំហានទី២៖ គិត</h3><p>៥ គុណនឹងអ្វី ស្មើ ៣៥?</p><div class="step-eq"><b>៥ × ៧ = ៣៥</b></div></div>
+        <div class="card step-card accent-green"><div class="icon-badge badge-green">✅</div><h3 class="display">ជំហានទី៣៖ ចម្លើយ</h3><p><b>៧ ផ្លែស្វាយ</b> លើមួយចាន!</p></div>
+      </div>
+    </section>
+
+    <!-- 10: Division is Everywhere -->
+    <section class="slide" id="slide-10">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ការចែកមាននៅគ្រប់ទីកន្លែង!</h2>
+      <div class="card-grid" id="everywhere-grid">
+        <div class="card everywhere-card"><div class="icon-badge badge-yellow">🍚</div><h3 class="display">ការចែកអាហារ</h3></div>
+        <div class="card everywhere-card"><div class="icon-badge badge-yellow">🧸</div><h3 class="display">រៀបចំប្រដាប់លេង</h3></div>
+        <div class="card everywhere-card"><div class="icon-badge badge-yellow">📝</div><h3 class="display">ដោះស្រាយកិច្ចការផ្ទះ</h3><p style="margin-top:.6vh;">៦៩ ÷ ៣ = ?</p></div>
+      </div>
+    </section>
+
+    <!-- 11: Great Job -->
+    <section class="slide" id="slide-11">
+      <div class="closing">
+        <h1 class="display">ធ្វើបានល្អណាស់!</h1>
+        <div class="q">មានសំណួរទេ?</div>
+        <div class="body-line">សូមព្យាយាមធ្វើលំហាត់ចែកបន្ថែម ដោយខ្លួនឯង។</div>
+        <div class="cheer">បន្តព្យាយាមទៅ តារាគណិតវិទ្យា!</div>
+      </div>
+    </section>
+
+    <!-- 12: Image / Illustration Sources -->
+    <section class="slide" id="slide-12">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ប្រភពរូបភាព</h2>
+      <div class="sources-note">
+        រូបភាព និងតួរូបគំនូរទាំងអស់ក្នុងមេរៀននេះ ត្រូវបានបង្កើតឡើងផ្ទាល់ (CSS/SVG) ដើម្បីអាចប្រើប្រាស់បាននៅក្នុងថ្នាក់រៀន <b>ដោយមិនចាំបាច់ភ្ជាប់អ៊ីនធឺណិត</b>។ រូបភាពពិតៗពីគេហទំព័រខាងក្រៅ មិនត្រូវបានប្រើក្នុងឯកសារនេះទេ ដើម្បីធានាថា ឯកសារនេះនៅតែដំណើរការពេញលេញ ទោះមិនមានអ៊ីនធឺណិតក៏ដោយ។
+      </div>
+      <div class="source-row"><div class="swatch" style="background:#EAF5E1;">🧮</div><div>រូបគូរប៊្លុកគណនា (unit / rod / flat / cube) — គូរដោយ CSS</div></div>
+      <div class="source-row"><div class="swatch" style="background:#E6F6FD;">🥭</div><div>រូបផ្លែស្វាយ — សញ្ញាអុីម៉ូជី (emoji) ស្តង់ដារ</div></div>
+      <div class="source-row"><div class="swatch" style="background:#FDF3D6;">🧺🍚🧸📝</div><div>រូបតំណាងផ្សេងៗ — សញ្ញាអុីម៉ូជី (emoji) ស្តង់ដារ</div></div>
+    </section>
+
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn" id="prevBtn">◀</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn">▶</button>
+    <a class="home-link" href="../index.html" title="ត្រឡប់ទៅទំព័រដើម">🏠</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_SLIDES = 13;
+  var current = 0;
+  var slides = [];
+  for(var i=0;i<TOTAL_SLIDES;i++){ slides.push(document.getElementById('slide-'+i)); }
+  var dotsWrap = document.getElementById('dots');
+  var dots = [];
+  for(var d=0; d<TOTAL_SLIDES; d++){
+    var dot = document.createElement('div');
+    dot.className = 'dot' + (d===0 ? ' active':'');
+    dot.addEventListener('click', (function(idx){ return function(){ goTo(idx); }; })(d));
+    dotsWrap.appendChild(dot);
+    dots.push(dot);
+  }
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+
+  function buildGroupBlocks(){
+    for(var g=1; g<=6; g++){
+      var container = document.getElementById('g'+g);
+      if(!container) continue;
+      container.innerHTML = '';
+      for(var b=0; b<6; b++){
+        var unit = document.createElement('div');
+        unit.className = 'g-unit';
+        container.appendChild(unit);
+      }
+    }
+  }
+  buildGroupBlocks();
+
+  function buildEx2Visual(){
+    var rodsRow = document.getElementById('rods-row');
+    var unitsRow = document.getElementById('units-row');
+    var groupsWrap = document.getElementById('ex2-groups');
+    if(!rodsRow || !unitsRow || !groupsWrap) return;
+    for(var i=0;i<8;i++){
+      var rod = document.createElement('div');
+      rod.className = 'm-rod';
+      rodsRow.appendChild(rod);
+      var unit = document.createElement('div');
+      unit.className = 'm-unit';
+      unitsRow.appendChild(unit);
+    }
+    for(var g=0;g<8;g++){
+      var box = document.createElement('div');
+      box.className = 'eg-box';
+      var r = document.createElement('div');
+      r.className = 'eg-rod';
+      var p = document.createElement('div');
+      p.className = 'eg-plus';
+      p.textContent = '+';
+      var u = document.createElement('div');
+      u.className = 'eg-unit';
+      var l = document.createElement('div');
+      l.className = 'eg-lbl';
+      l.textContent = '= ១១';
+      box.appendChild(r);
+      box.appendChild(p);
+      box.appendChild(u);
+      box.appendChild(l);
+      groupsWrap.appendChild(box);
+    }
+  }
+  buildEx2Visual();
+
+  function playEntranceAnimations(idx){
+    var slide = slides[idx];
+    var cards = slide.querySelectorAll('.card');
+    cards.forEach(function(card, i){
+      card.classList.remove('show');
+      setTimeout(function(){ card.classList.add('show'); }, 120 + i*150);
+    });
+    var items = slide.querySelectorAll('.check-list .item');
+    items.forEach(function(item, i){
+      item.classList.remove('show');
+      setTimeout(function(){ item.classList.add('show'); }, 150 + i*250);
+    });
+  }
+
+  function goTo(idx){
+    if(idx<0 || idx>=TOTAL_SLIDES || idx===current) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('leaving');
+    setTimeout(function(){ slides[current].classList.remove('leaving'); }, 460);
+    current = idx;
+    slides[current].classList.add('active');
+    dots.forEach(function(dt,i){ dt.classList.toggle('active', i===current); });
+    prevBtn.disabled = (current===0);
+    nextBtn.disabled = (current===TOTAL_SLIDES-1);
+    playEntranceAnimations(current);
+  }
+  prevBtn.addEventListener('click', function(){ goTo(current-1); });
+  nextBtn.addEventListener('click', function(){ goTo(current+1); });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight') goTo(current+1);
+    if(e.key==='ArrowLeft') goTo(current-1);
+  });
+  prevBtn.disabled = true;
+  playEntranceAnimations(0);
+})();
+</script>
+</body>
+</html>

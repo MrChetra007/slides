@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>បណ្តុំមេរៀន - Lesson Hub</title>
+<style>
+  :root{
+    --bg:#F8FAFC;
+    --blob-yellow:#FDF3C8;
+    --blob-blue:#DCEEFB;
+    --ink:#2D3748;
+    --body:#4A5568;
+    --accent-blue:#4FB8E8;
+    --accent-blue-dark:#2E93C4;
+    --accent-yellow:#F2C94C;
+    --accent-green:#7FBA5B;
+    --card-shadow: 0 6px 18px rgba(45,55,72,.08);
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    height:100%; background:var(--bg);
+    font-family:'Khmer OS Siemreap','Leelawadee UI','Khmer OS','Noto Sans Khmer',sans-serif;
+    color:var(--body);
+  }
+  .display{ font-family:'Khmer OS Muol Light','Khmer OS Muol','Leelawadee UI','Noto Sans Khmer',sans-serif; color:var(--ink); }
+
+  .app{ position:relative; min-height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .blob{ position:absolute; border-radius:50%; z-index:0; pointer-events:none; }
+  .blob-yellow{ width:40vw; height:40vw; top:-18vw; right:-12vw; background:var(--blob-yellow); }
+  .blob-blue{ width:30vw; height:30vw; bottom:-14vw; left:-10vw; background:var(--blob-blue);
+    border-radius:42% 58% 65% 35% / 45% 40% 60% 55%; }
+
+  .content{ position:relative; z-index:1; flex:1; padding:6vh 5vw 4vh; }
+
+  header{ text-align:center; margin-bottom:5vh; }
+  header .icon-badge{ width:5vw; height:5vw; min-width:56px; min-height:56px; border-radius:50%; background:var(--accent-blue); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:2.6vw; margin-bottom:1.6vh; }
+  header h1{ font-size:3.2vw; margin-bottom:.6vh; }
+  header p{ font-size:1.3vw; color:var(--body); }
+
+  .lesson-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(22vw, 1fr)); gap:2vw; max-width:80vw; margin:0 auto; }
+  .lesson-card{
+    background:var(--white); border-radius:1.2vw; box-shadow:var(--card-shadow);
+    padding:3vh 1.8vw; text-align:center; text-decoration:none; color:inherit;
+    border-bottom:5px solid var(--accent-blue);
+    transition:transform .3s ease, box-shadow .3s ease;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .lesson-card:hover{ transform:translateY(-4px); box-shadow:0 10px 24px rgba(45,55,72,.14); }
+  .lesson-card .card-icon{ width:4.6vw; height:4.6vw; min-width:48px; min-height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.2vw; margin-bottom:1.4vh; }
+  .lesson-card .icon-math{ background:#E6F6FD; }
+  .lesson-card .icon-khmer{ background:#FDF3D6; }
+  .lesson-card h2{ font-size:1.4vw; margin-bottom:.4vh; }
+  .lesson-card .grade{ font-size:1vw; color:var(--accent-blue-dark); font-weight:bold; margin-bottom:.8vh; }
+  .lesson-card p{ font-size:1.05vw; line-height:1.6; color:var(--body); margin-bottom:1.2vh; }
+  .lesson-card .tag{
+    display:inline-block; font-size:.85vw; padding:.3vh .8vw; border-radius:999px;
+    color:#fff; font-weight:bold;
+  }
+  .tag-math{ background:var(--accent-blue); }
+  .tag-khmer{ background:var(--accent-green); }
+  .lesson-card .arrow-link{ font-size:1.6vw; color:var(--accent-blue); margin-top:auto; }
+
+  footer{ text-align:center; padding:2vh 0; position:relative; z-index:1; font-size:.95vw; color:var(--body); }
+
+  @media (max-width:700px){
+    .lesson-grid{ grid-template-columns:1fr; max-width:90vw; gap:3.5vw; }
+    header h1{ font-size:8vw; }
+    header p, footer{ font-size:3.2vw; }
+    .lesson-card h2{ font-size:4vw; }
+    .lesson-card p, .lesson-card .grade{ font-size:3.2vw; }
+    .lesson-card .tag{ font-size:2.6vw; padding:.6vh 2.4vw; }
+    header .icon-badge{ font-size:6vw; }
+    .lesson-card .card-icon{ font-size:5vw; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="blob blob-yellow"></div>
+  <div class="blob blob-blue"></div>
+
+  <div class="content">
+    <header>
+      <div class="icon-badge">📚</div>
+      <h1 class="display">បណ្តុំមេរៀន</h1>
+      <p>ចុចលើមេរៀនខាងក្រោម ដើម្បីចាប់ផ្តើមបង្រៀន</p>
+    </header>
+
+    <div class="lesson-grid">
+      <a class="lesson-card" href="lessons/division-grade3.html">
+        <div class="card-icon icon-math">🧮</div>
+        <h2 class="display">តោះមកចែក!</h2>
+        <div class="grade">ថ្នាក់ទី៣</div>
+        <p>ការចែកគ្នាស្មើគ្នា លេខមាន ២ ខ្ទង់</p>
+        <span class="tag tag-math">គណិតវិទ្យា</span>
+        <div class="arrow-link">→</div>
+      </a>
+
+      <a class="lesson-card" href="lessons/khmer-trisak.html">
+        <div class="card-icon icon-khmer">✍️</div>
+        <h2 class="display">ត្រីស័ព្ទ ឬសញ្ញាសក់ក</h2>
+        <div class="grade">ថ្នាក់ទី៣ - ៦</div>
+        <p>សញ្ញា "៊" - ប្តូរសំឡេងព្យញ្ជនៈ ប ស ហ អ</p>
+        <span class="tag tag-khmer">ភាសាខ្មែរ</span>
+        <div class="arrow-link">→</div>
+      </a>
+    </div>
+  </div>
+
+  <footer>បង្កើតឡើងសម្រាប់ប្រើប្រាស់ក្នុងថ្នាក់រៀន • ដំណើរការដោយមិនចាំបាច់ភ្ជាប់អ៊ីនធឺណិត</footer>
+</div>
+</body>
+</html>

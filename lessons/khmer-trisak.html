@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>មេរៀនទី៥២ - ត្រីស័ព្ទ ឬសញ្ញាសក់ក</title>
+<style>
+  :root{
+    --bg:#F8FAFC;
+    --blob-yellow:#FDF3C8;
+    --blob-blue:#DCEEFB;
+    --ink:#2D3748;
+    --body:#4A5568;
+    --accent-blue:#4FB8E8;
+    --accent-blue-dark:#2E93C4;
+    --accent-yellow:#F2C94C;
+    --accent-green:#7FBA5B;
+    --accent-red:#E85C5C;
+    --card-shadow: 0 6px 18px rgba(45,55,72,.08);
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%; overflow:hidden;
+    background: var(--bg);
+    font-family:'Khmer OS Siemreap','Leelawadee UI','Khmer OS','Noto Sans Khmer',sans-serif;
+    color: var(--body);
+  }
+  .display{ font-family:'Khmer OS Muol Light','Khmer OS Muol','Leelawadee UI','Noto Sans Khmer',sans-serif; color:var(--ink); }
+
+  .app{ position:relative; width:100vw; height:100vh; display:flex; flex-direction:column; }
+  .blob{ position:absolute; border-radius:50%; z-index:0; pointer-events:none; }
+  .blob-yellow{ width:34vw; height:34vw; top:-14vw; right:-10vw; background:var(--blob-yellow); }
+  .blob-blue{ width:26vw; height:26vw; bottom:-12vw; left:-9vw; background:var(--blob-blue);
+    border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%; }
+
+  .slides-wrapper{ position:relative; flex:1; overflow:hidden; z-index:1; }
+  .slide{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    padding: 4.5vh 5vw;
+    opacity:0; pointer-events:none;
+    transform: translateX(30px);
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .slide.active{ opacity:1; pointer-events:auto; transform:translateX(0); }
+  .slide.leaving{ transform:translateX(-30px); }
+
+  .eyebrow-line{ width:70px; height:5px; background:var(--accent-green); border-radius:3px; margin:1.6vh auto; }
+  .kicker-bar{ width:6px; height:2.6vw; background:var(--accent-blue); border-radius:4px; display:inline-block; margin-right:.8vw; vertical-align:middle;}
+  h2.slide-title{ font-size:2.6vw; display:flex; align-items:center; margin:0 0 3vh 0; }
+
+  .icon-badge{ width:4.2vw; height:4.2vw; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2vw; margin:0 auto 1.2vh auto; }
+  .badge-blue{ background:#E6F6FD; } .badge-yellow{ background:#FDF3D6; } .badge-green{ background:#EAF5E1; } .badge-red{ background:#FCE9E9; }
+
+  .card-grid{ display:flex; gap:1.6vw; flex:1; align-items:flex-start; }
+  .card{ background:var(--white); border-radius:1.1vw; box-shadow:var(--card-shadow); padding:2.4vh 1.6vw; flex:1; text-align:center;
+    border-bottom:5px solid var(--accent-blue); opacity:0; transform:translateY(16px); transition: all .5s ease; }
+  .card.show{ opacity:1; transform:translateY(0); }
+  .card h3{ font-size:1.5vw; margin:0 0 1vh 0; color:var(--ink); }
+  .card p{ font-size:1.15vw; line-height:1.6; margin:0; }
+  .card.accent-yellow{ border-bottom-color:var(--accent-yellow); }
+  .card.accent-green{ border-bottom-color:var(--accent-green); }
+  .card.accent-red{ border-bottom-color:var(--accent-red); }
+
+  .dashed-box{ display:inline-block; border:3px dashed var(--accent-green); border-radius:.8vw; padding:1vh 1.6vw; font-size:2vw; font-weight:bold; color:var(--ink); }
+  .btn{ font-family:inherit; font-size:1.1vw; font-weight:bold; cursor:pointer; border:none; border-radius:999px; padding:.8vh 1.6vw; color:#fff; background: var(--accent-blue); box-shadow:0 3px 0 var(--accent-blue-dark); }
+  .btn:active{ transform:translateY(2px); box-shadow:none; }
+
+  .cover{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .cover h1{ font-size:4.4vw; margin:0 0 1vh 0; }
+  .cover .sub{ font-size:1.6vw; color:var(--accent-blue-dark); font-weight:bold; margin-bottom:2vh; }
+  .cover .icon-badge{ width:6vw; height:6vw; font-size:3vw; background:var(--accent-blue); }
+  .cover .lesson-tag{ font-size:1.2vw; color:var(--body); font-weight:bold; }
+
+  .definition{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .definition h2{ font-size:2.6vw; margin-bottom:0; }
+  .definition p{ font-size:1.9vw; max-width:62vw; line-height:1.7; margin-top:1.2vh; }
+  .definition b{ color:var(--ink); }
+
+  .example-list{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:2.2vh; }
+  .example-row{ display:flex; align-items:flex-start; gap:1vw; font-size:1.5vw; line-height:1.8; opacity:0; transform:translateX(14px); transition:all .5s ease; }
+  .example-row.show{ opacity:1; transform:translateX(0); }
+  .example-row .num-badge{ min-width:2.2vw; height:2.2vw; border-radius:50%; background:var(--accent-blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.1vw; font-weight:bold; flex-shrink:0; margin-top:.2vh; }
+  .example-row .red{ color:var(--accent-red); font-weight:bold; }
+
+  .rule-body{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.4vh; text-align:center; }
+  .rule-box{ background:var(--accent-yellow); border-radius:1.4vw; padding:3.4vh 3vw; max-width:66vw; }
+  .rule-box p{ font-size:1.65vw; line-height:2; color:var(--ink); margin:0; }
+  .rule-box b{ color:var(--accent-blue-dark); }
+
+  .convert-card .arrow{ font-size:1.4vw; color:var(--accent-green); margin:.6vh 0; }
+  .convert-card .letter-before{ font-size:2.4vw; color:var(--body); font-family:'Khmer OS Muol Light',sans-serif; }
+  .convert-card .letter-after{ font-size:2.6vw; color:var(--accent-blue-dark); font-family:'Khmer OS Muol Light',sans-serif; font-weight:bold; }
+
+  .think-body{ display:flex; gap:2.6vw; flex:1; align-items:center; }
+  .think-box{ flex:1; background:#FCE9E9; border-radius:1.4vw; padding:3vh 2vw; text-align:center; }
+  .think-box h3{ font-size:1.8vw; color:var(--ink); margin:0 0 1.6vh 0; }
+  .think-box .q{ font-size:1.3vw; line-height:1.8; margin-bottom:1.4vh; }
+  .think-box .eq{ background:#fff; display:inline-block; border:3px dashed var(--accent-red); border-radius:.8vw; padding:.8vh 1.4vw; font-size:1.5vw; font-weight:bold; }
+  .check-list{ flex:1; font-size:1.35vw; line-height:2.1; }
+  .check-list .item{ display:flex; align-items:flex-start; gap:.8vw; opacity:0; transform:translateX(14px); transition: all .5s ease; }
+  .check-list .item.show{ opacity:1; transform:translateX(0); }
+  .check-list .tick{ color:#fff; background:var(--accent-green); border-radius:50%; min-width:1.6vw; height:1.6vw; display:flex; align-items:center; justify-content:center; font-size:1vw; margin-top:.2vh;}
+
+  .transition{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .transition .icon-badge{ width:6vw; height:6vw; font-size:3vw; background:var(--accent-green); color:#fff; }
+  .transition h2{ font-size:2.4vw; margin:1.4vh 0 0 0; }
+
+  .wp-body{ display:flex; gap:2.4vw; flex:1; align-items:center; }
+  .wp-box{ flex:1.3; background:#fff; border:3px solid var(--accent-green); border-radius:1.2vw; padding:2.6vh 2vw; font-size:1.5vw; line-height:1.9; }
+  .wp-box b{ color:var(--ink); }
+  .wp-illustration{ flex:1; display:flex; align-items:center; justify-content:center; height:26vh; border-radius:50%; border:4px solid var(--accent-green); background: linear-gradient(135deg,#FFF3DE,#FFE3C2); font-size:6vw; }
+
+  .step-card .step-eq{ font-size:1.6vw; margin-top:1vh; }
+  .everywhere-card .icon-badge{ width:5vw; height:5vw; font-size:2.4vw; }
+
+  .closing{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .closing h1{ font-size:4vw; margin:0; }
+  .closing .q{ color:var(--accent-blue-dark); font-size:1.7vw; font-weight:bold; margin-top:2vh; }
+  .closing .body-line{ font-size:1.4vw; margin-top:2vh; }
+  .closing .cheer{ color:var(--accent-green); font-weight:bold; font-size:1.5vw; margin-top:1.4vh; }
+
+  .sources-note{ background:#fff; border-radius:1vw; padding:2vh 1.8vw; box-shadow:var(--card-shadow); font-size:1.2vw; line-height:1.8; margin-bottom:1.6vh; }
+  .source-row{ display:flex; align-items:center; gap:1.2vw; padding:1.2vh 0; border-bottom:1px solid #EDF2F7; font-size:1.1vw; }
+  .source-row .swatch{ width:3.2vw; height:3.2vw; border-radius:.6vw; display:flex; align-items:center; justify-content:center; font-size:1.6vw; flex-shrink:0; }
+
+  .nav{ display:flex; align-items:center; justify-content:center; gap:1.2vw; padding:1.4vh 0; position:relative; z-index:2; }
+  .nav-btn{ font-size:1.4vw; width:2.8vw; height:2.8vw; min-width:42px; min-height:42px; border-radius:50%; border:none; background:var(--accent-blue); color:#fff; cursor:pointer; box-shadow:0 3px 0 var(--accent-blue-dark); }
+  .nav-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .dots{ display:flex; gap:.5vw; flex-wrap:wrap; max-width:50vw; justify-content:center; }
+  .dot{ width:.7vw; height:.7vw; min-width:8px; min-height:8px; border-radius:50%; background:#E2E8F0; cursor:pointer; }
+  .dot.active{ background:var(--accent-blue); }
+  .home-link{ font-size:1.4vw; width:2.8vw; height:2.8vw; min-width:42px; min-height:42px; border-radius:50%; border:none; background:var(--accent-green); color:#fff; cursor:pointer; box-shadow:0 3px 0 #5C9440; display:flex; align-items:center; justify-content:center; text-decoration:none; transition:opacity .2s; }
+  .home-link:hover{ opacity:.85; }
+
+  @media (max-width:700px){
+    .example-body, .think-body, .wp-body, .card-grid, .rule-body{ flex-direction:column; }
+    .cover h1{ font-size:9vw; } .cover .sub{ font-size:3.4vw; }
+    .slide-title{ font-size:5vw; } h2.slide-title{ font-size:5vw; }
+    .card p, .example-row, .think-box .q, .check-list, .wp-box, .rule-box p{ font-size:3.4vw; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="blob blob-yellow"></div>
+  <div class="blob blob-blue"></div>
+  <div class="slides-wrapper">
+
+    <!-- 0: Cover -->
+    <section class="slide active" id="slide-0">
+      <div class="cover">
+        <div class="lesson-tag">មេរៀនទី ៥២</div>
+        <div class="icon-badge">✍️</div>
+        <h1 class="display">ត្រីស័ព្ទ ឬសញ្ញាសក់ក</h1>
+        <div class="sub">សញ្ញា "៊" - ប្តូរសំឡេងព្យញ្ជនៈ ប ស ហ អ</div>
+      </div>
+    </section>
+
+    <!-- 1: Definition -->
+    <section class="slide" id="slide-1">
+      <div class="definition">
+        <h2 class="display">តើត្រីស័ព្ទជាអ្វី?</h2>
+        <div class="eyebrow-line"></div>
+        <p>ត្រីស័ព្ទ (ឬហៅថា <b>សញ្ញាសក់ក</b>) ជាសញ្ញាមួយ<br>
+        ដាក់នៅពីលើព្យញ្ជនៈមួយចំនួន ដើម្បី<b>ប្តូរសំឡេងអាន</b>របស់វា។</p>
+      </div>
+    </section>
+
+    <!-- 2: Grammar examples -->
+    <section class="slide" id="slide-2">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>វេយ្យាករណ៍</h2>
+      <div class="example-list" id="example-list">
+        <div class="example-row"><span class="num-badge">១</span><span>តាសាយទៅផ្សារទិញ <span class="red">ប៊ិក</span> ។</span></div>
+        <div class="example-row"><span class="num-badge">២</span><span>យាយសានទិញ <span class="red">ប៊ិក</span> និង <span class="red">ស៊ុប</span> នៅផ្សារ ។</span></div>
+        <div class="example-row"><span class="num-badge">៣</span><span>ចៅថ្ងូ ចូលចិត្តញ៉ាំ <span class="red">តៅហ៊្គី</span> ចៀន ។</span></div>
+        <div class="example-row"><span class="num-badge">៤</span><span>យប់មិញភ្លៀងធំ គាត់និយាយថា "<span class="red">អ៊ីចឹង</span> ត្រូវព្យួរខោអាវទុកមុន" ។</span></div>
+      </div>
+    </section>
+
+    <!-- 3: Rule box -->
+    <section class="slide" id="slide-3">
+      <h2 class="slide-title display" style="justify-content:center;"><span class="kicker-bar"></span>ក្បួនច្បាប់</h2>
+      <div class="rule-body">
+        <div class="rule-box">
+          <p>ត្រីស័ព្ទ ឬសញ្ញាសក់ក <b>(៊)</b> ប្រើសម្រាប់ដាក់លើព្យញ្ជនៈ ៤ តួ៖<br>
+          <b>ប ស ហ អ</b><br>
+          ឲ្យប្តូរទៅជា៖<br>
+          <b>ប៊ ស៊ ហ៊ អ៊</b></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: 4 conversion cards -->
+    <section class="slide" id="slide-4">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ព្យញ្ជនៈទាំង៤ ដែលប្តូរសំឡេង</h2>
+      <div class="card-grid" id="convert-grid">
+        <div class="card convert-card"><div class="letter-before">ប</div><div class="arrow">↓ ដាក់ត្រីស័ព្ទ ↓</div><div class="letter-after">ប៊</div></div>
+        <div class="card convert-card accent-yellow"><div class="letter-before">ស</div><div class="arrow">↓ ដាក់ត្រីស័ព្ទ ↓</div><div class="letter-after">ស៊</div></div>
+        <div class="card convert-card accent-green"><div class="letter-before">ហ</div><div class="arrow">↓ ដាក់ត្រីស័ព្ទ ↓</div><div class="letter-after">ហ៊</div></div>
+        <div class="card convert-card accent-red"><div class="letter-before">អ</div><div class="arrow">↓ ដាក់ត្រីស័ព្ទ ↓</div><div class="letter-after">អ៊</div></div>
+      </div>
+    </section>
+
+    <!-- 5: Note / exception -->
+    <section class="slide" id="slide-5">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>កំណត់សម្គាល់</h2>
+      <div class="think-body">
+        <div class="think-box">
+          <h3 class="display">ចំណាំ៖</h3>
+          <div class="q">សញ្ញា "៊" ប្តូរជាទម្រង់ជើងវិញ កាលណាព្យញ្ជនៈ ប ស ហ អ ត្រូវផ្សំជាមួយស្រៈ៖ ិ ី ឹ ឺ ើ ាំ ុំ ។</div>
+          <div class="eq">សុ៊ី &nbsp; ហ៊ឹង</div>
+        </div>
+        <div class="check-list" id="check-list-1">
+          <div class="item"><span class="tick">✓</span><span>សញ្ញាត្រីស័ព្ទធម្មតា ដាក់នៅពីលើអក្សរ។</span></div>
+          <div class="item"><span class="tick">✓</span><span>ប៉ុន្តែពេលជួបស្រៈពិសេសមួយចំនួន វាប្តូរជាទម្រង់ជើងវិញ។</span></div>
+          <div class="item"><span class="tick">✓</span><span>ត្រូវចងចាំតាមឧទាហរណ៍ ព្រោះជាករណីលើកលែង!</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6: Transition -->
+    <section class="slide" id="slide-6">
+      <div class="transition">
+        <div class="icon-badge">📝</div>
+        <h2 class="display">តោះអនុវត្ត!</h2>
+        <div class="eyebrow-line"></div>
+        <p style="font-size:1.5vw;">តោះសាកល្បងស្គាល់ពាក្យប្រើត្រីស័ព្ទដោយខ្លួនឯង!</p>
+      </div>
+    </section>
+
+    <!-- 7: Word problem style practice -->
+    <section class="slide" id="slide-7">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ចូរបំពេញឲ្យបានត្រឹមត្រូវ</h2>
+      <div class="wp-body">
+        <div class="wp-box">
+          យាយចង់សរសេរលិខិត ត្រូវការប្រដាប់សរសេរមួយដើម្បីសរសេរ។<br><br>
+          <b>សំណួរ៖</b> តើពាក្យ "លិខិត" ត្រូវការសរសេរដោយប្រើប្រដាប់អ្វី ដែលមានប្រើសញ្ញាត្រីស័ព្ទ?
+        </div>
+        <div class="wp-illustration">🖊️</div>
+      </div>
+    </section>
+
+    <!-- 8: Step by step -->
+    <section class="slide" id="slide-8">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ជំហានស្វែងរកចម្លើយ</h2>
+      <div class="card-grid" id="steps-grid">
+        <div class="card step-card"><div class="icon-badge badge-blue">🔍</div><h3 class="display">ជំហានទី១៖ គិតដល់ព្យញ្ជនៈដើម</h3><div class="dashed-box" style="font-size:1.6vw;">ប</div></div>
+        <div class="card step-card accent-yellow"><div class="icon-badge badge-yellow">🧠</div><h3 class="display">ជំហានទី២៖ ដាក់ត្រីស័ព្ទ</h3><div class="step-eq"><b>ប + ៊ = ប៊</b></div></div>
+        <div class="card step-card accent-green"><div class="icon-badge badge-green">✅</div><h3 class="display">ជំហានទី៣៖ ចម្លើយ</h3><p><b>ប៊ិក</b> (pen)!</p></div>
+      </div>
+    </section>
+
+    <!-- 9: Everywhere words -->
+    <section class="slide" id="slide-9">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ពាក្យទាំងនេះមាននៅជុំវិញខ្លួន!</h2>
+      <div class="card-grid" id="everywhere-grid">
+        <div class="card everywhere-card"><div class="icon-badge badge-yellow">🖊️</div><h3 class="display">ប៊ិក</h3></div>
+        <div class="card everywhere-card"><div class="icon-badge badge-yellow">🍜</div><h3 class="display">ស៊ុប</h3></div>
+        <div class="card everywhere-card"><div class="icon-badge badge-yellow">🦃</div><h3 class="display">តៅហ៊្គី</h3></div>
+      </div>
+    </section>
+
+    <!-- 10: Closing -->
+    <section class="slide" id="slide-10">
+      <div class="closing">
+        <h1 class="display">ធ្វើបានល្អណាស់!</h1>
+        <div class="q">មានសំណួរទេ?</div>
+        <div class="body-line">សូមព្យាយាមស្វែងរកពាក្យប្រើត្រីស័ព្ទផ្សេងទៀត នៅក្នុងសៀវភៅ ឬជុំវិញខ្លួន។</div>
+        <div class="cheer">បន្តព្យាយាមទៅ តារាភាសាខ្មែរ!</div>
+      </div>
+    </section>
+
+    <!-- 11: Sources -->
+    <section class="slide" id="slide-11">
+      <h2 class="slide-title display"><span class="kicker-bar"></span>ប្រភពមេរៀន និងរូបភាព</h2>
+      <div class="sources-note">
+        មេរៀននេះត្រូវបានសម្របសម្រួល តាមខ្លឹមសារវេយ្យាករណ៍ពីសៀវភៅសិក្សា (មេរៀនទី៥២ ត្រីស័ព្ទ ឬសញ្ញាសក់ក)។ ឧទាហរណ៍ខ្លះត្រូវបានកែសម្រួលបន្តិចបន្តួច ដើម្បីភាពច្បាស់លាស់នៅលើអេក្រង់។ រូបភាព/តួរូបគំនូរទាំងអស់ក្នុងមេរៀននេះ ត្រូវបានបង្កើតឡើងផ្ទាល់ (CSS) ឬប្រើសញ្ញាអុីម៉ូជីស្តង់ដារ ដើម្បីអាចប្រើប្រាស់បាន<b>ដោយមិនចាំបាច់ភ្ជាប់អ៊ីនធឺណិត</b>។
+      </div>
+      <div class="source-row"><div class="swatch" style="background:#E6F6FD;">🖊️🍜🦃</div><div>រូបតំណាងពាក្យអនុវត្ត — សញ្ញាអុីម៉ូជី (emoji) ស្តង់ដារ</div></div>
+      <div class="source-row"><div class="swatch" style="background:#FDF3D6;">✍️📝</div><div>រូបតំណាងក្បាលមេរៀន — សញ្ញាអុីម៉ូជី (emoji) ស្តង់ដារ</div></div>
+    </section>
+
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn" id="prevBtn">◀</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn">▶</button>
+    <a class="home-link" href="../index.html" title="ត្រឡប់ទៅទំព័រដើម">🏠</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL_SLIDES = 12;
+  var current = 0;
+  var slides = [];
+  for(var i=0;i<TOTAL_SLIDES;i++){ slides.push(document.getElementById('slide-'+i)); }
+  var dotsWrap = document.getElementById('dots');
+  var dots = [];
+  for(var d=0; d<TOTAL_SLIDES; d++){
+    var dot = document.createElement('div');
+    dot.className = 'dot' + (d===0 ? ' active':'');
+    dot.addEventListener('click', (function(idx){ return function(){ goTo(idx); }; })(d));
+    dotsWrap.appendChild(dot);
+    dots.push(dot);
+  }
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+
+  function playEntranceAnimations(idx){
+    var slide = slides[idx];
+    var cards = slide.querySelectorAll('.card');
+    cards.forEach(function(card, i){
+      card.classList.remove('show');
+      setTimeout(function(){ card.classList.add('show'); }, 120 + i*150);
+    });
+    var items = slide.querySelectorAll('.check-list .item');
+    items.forEach(function(item, i){
+      item.classList.remove('show');
+      setTimeout(function(){ item.classList.add('show'); }, 150 + i*250);
+    });
+    var rows = slide.querySelectorAll('.example-row');
+    rows.forEach(function(row, i){
+      row.classList.remove('show');
+      setTimeout(function(){ row.classList.add('show'); }, 150 + i*220);
+    });
+  }
+
+  function goTo(idx){
+    if(idx<0 || idx>=TOTAL_SLIDES || idx===current) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('leaving');
+    setTimeout(function(){ slides[current].classList.remove('leaving'); }, 460);
+    current = idx;
+    slides[current].classList.add('active');
+    dots.forEach(function(dt,i){ dt.classList.toggle('active', i===current); });
+    prevBtn.disabled = (current===0);
+    nextBtn.disabled = (current===TOTAL_SLIDES-1);
+    playEntranceAnimations(current);
+  }
+  prevBtn.addEventListener('click', function(){ goTo(current-1); });
+  nextBtn.addEventListener('click', function(){ goTo(current+1); });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight') goTo(current+1);
+    if(e.key==='ArrowLeft') goTo(current-1);
+  });
+  prevBtn.disabled = true;
+  playEntranceAnimations(0);
+})();
+</script>
+</body>
+</html>
